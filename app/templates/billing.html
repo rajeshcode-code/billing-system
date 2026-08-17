@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Billing Page</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+
+        .billing-container {
+            max-width: 700px;
+            margin: auto;
+            border: 1px solid #999;
+            padding: 25px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .section {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #999;
+        }
+
+        .field {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: inline-block;
+            width: 150px;
+        }
+
+        input {
+            padding: 6px;
+        }
+
+        .product-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .product-row input {
+            width: 180px;
+        }
+
+        button {
+            padding: 8px 15px;
+            cursor: pointer;
+        }
+
+        .denomination-row {
+            margin-bottom: 8px;
+        }
+
+        .denomination-row label {
+            width: 50px;
+        }
+
+        .actions {
+            margin-top: 25px;
+            text-align: right;
+        }
+    </style>
+</head>
+
+
+<body>
+
+<div class="billing-container">
+
+    <h1>Billing Page</h1>
+
+
+    <form id="billingForm">
+
+        <!-- Customer Email -->
+        <div class="field">
+
+            <label for="customer_email">
+                Customer Email
+            </label>
+
+            <input
+                type="email"
+                id="customer_email"
+                required
+            >
+
+        </div>
+
+
+        <!-- Bill Section -->
+        <div class="section">
+
+            <h3>Bill Section</h3>
+
+            <div id="productRows">
+
+                <div class="product-row">
+
+                    <input
+                        type="text"
+                        class="product-id"
+                        placeholder="Product ID"
+                        required
+                    >
+
+                    <input
+                        type="number"
+                        class="quantity"
+                        placeholder="Quantity"
+                        min="1"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <button
+                type="button"
+                id="addProductButton"
+            >
+                Add New
+            </button>
+
+        </div>
+
+
+        <!-- Denominations -->
+        <div class="section">
+
+            <h3>Denominations</h3>
+
+
+            <div class="denomination-row">
+
+                <label>500</label>
+
+                <input
+                    type="number"
+                    class="denomination"
+                    data-value="500"
+                    min="0"
+                    value="0"
+                >
+
+            </div>
+
+
+            <div class="denomination-row">
+
+                <label>50</label>
+
+                <input
+                    type="number"
+                    class="denomination"
+                    data-value="50"
+                    min="0"
+                    value="0"
+                >
+
+            </div>
+
+
+            <div class="denomination-row">
+
+                <label>20</label>
+
+                <input
+                    type="number"
+                    class="denomination"
+                    data-value="20"
+                    min="0"
+                    value="0"
+                >
+
+            </div>
+
+
+            <div class="denomination-row">
+
+                <label>10</label>
+
+                <input
+                    type="number"
+                    class="denomination"
+                    data-value="10"
+                    min="0"
+                    value="0"
+                >
+
+            </div>
+
+
+            <div class="denomination-row">
+
+                <label>5</label>
+
+                <input
+                    type="number"
+                    class="denomination"
+                    data-value="5"
+                    min="0"
+                    value="0"
+                >
+
+            </div>
+
+
+            <div class="denomination-row">
+
+                <label>2</label>
+
+                <input
+                    type="number"
+                    class="denomination"
+                    data-value="2"
+                    min="0"
+                    value="0"
+                >
+
+            </div>
+
+
+            <div class="denomination-row">
+
+                <label>1</label>
+
+                <input
+                    type="number"
+                    class="denomination"
+                    data-value="1"
+                    min="0"
+                    value="0"
+                >
+
+            </div>
+
+        </div>
+
+
+        <!-- Paid Amount -->
+        <div class="section">
+
+            <div class="field">
+
+                <label for="paid_amount">
+                    Cash paid by customer
+                </label>
+
+                <input
+                    type="number"
+                    id="paid_amount"
+                    min="0"
+                    step="0.01"
+                    required
+                >
+
+            </div>
+
+        </div>
+
+
+        <!-- Buttons -->
+        <div class="actions">
+
+            <button type="reset">
+                Cancel
+            </button>
+
+            <button type="submit">
+                Generate Bill
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<script>
+
+    // ---------------------------------------------
+    // Add New Product Row
+    // ---------------------------------------------
+
+    document
+        .getElementById("addProductButton")
+        .addEventListener("click", function () {
+
+            const productRows =
+                document.getElementById("productRows");
+
+            const row =
+                document.createElement("div");
+
+            row.className = "product-row";
+
+            row.innerHTML = `
+                <input
+                    type="text"
+                    class="product-id"
+                    placeholder="Product ID"
+                    required
+                >
+
+                <input
+                    type="number"
+                    class="quantity"
+                    placeholder="Quantity"
+                    min="1"
+                    required
+                >
+            `;
+
+            productRows.appendChild(row);
+        });
+
+
+    // ---------------------------------------------
+    // Generate Bill
+    // ---------------------------------------------
+
+    document
+        .getElementById("billingForm")
+        .addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+
+            const customerEmail =
+                document.getElementById(
+                    "customer_email"
+                ).value.trim();
+
+
+            const productIds =
+                document.querySelectorAll(
+                    ".product-id"
+                );
+
+
+            const quantities =
+                document.querySelectorAll(
+                    ".quantity"
+                );
+
+
+            const items = [];
+
+
+            for (
+                let i = 0;
+                i < productIds.length;
+                i++
+            ) {
+
+                items.push({
+
+                    product_id:
+                        productIds[i].value.trim(),
+
+                    quantity:
+                        Number(
+                            quantities[i].value
+                        )
+
+                });
+
+            }
+
+
+            const paidAmount =
+                Number(
+                    document.getElementById(
+                        "paid_amount"
+                    ).value
+                );
+
+
+            const requestBody = {
+
+                customer_email:
+                    customerEmail,
+
+                items:
+                    items,
+
+                paid_amount:
+                    paidAmount
+
+            };
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/billing/",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body:
+                                JSON.stringify(
+                                    requestBody
+                                )
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                // ---------------------------------
+                // API Error
+                // ---------------------------------
+
+                if (!response.ok) {
+
+                    alert(
+                        data.detail ||
+                        "Failed to generate bill."
+                    );
+
+                    return;
+                }
+
+
+                // ---------------------------------
+                // Save Billing Response
+                // ---------------------------------
+
+                sessionStorage.setItem(
+                    "billingResponse",
+                    JSON.stringify(data)
+                );
+
+
+                // ---------------------------------
+                // Open Page 2
+                // ---------------------------------
+
+                window.location.href =
+                    "/bill-result";
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                alert(
+                    "Unable to connect to server."
+                );
+
+            }
+
+        });
+
+</script>
+
+</body>
+
+</html>

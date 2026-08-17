@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Bill Result</title>
+
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+
+        .billing-container {
+            max-width: 1000px;
+            margin: auto;
+            border: 1px solid #999;
+            padding: 25px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .section {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid #999;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th,
+        td {
+            border: 1px solid #999;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            font-weight: bold;
+        }
+
+        .totals {
+            margin-top: 20px;
+            text-align: right;
+        }
+
+        .totals p {
+            margin: 8px 0;
+        }
+
+        .actions {
+            margin-top: 25px;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="billing-container">
+
+    <h1>Bill Result</h1>
+
+
+    <!-- Customer -->
+    <div class="section">
+
+        <h3>Customer Details</h3>
+
+        <p>
+            <strong>Customer Email:</strong>
+
+            <span id="customerEmail"></span>
+        </p>
+
+        <p>
+            <strong>Purchase ID:</strong>
+
+            <span id="purchaseId"></span>
+        </p>
+
+    </div>
+
+
+    <!-- Items -->
+    <div class="section">
+
+        <h3>Bill Section</h3>
+
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Product ID</th>
+
+                    <th>Product Name</th>
+
+                    <th>Unit Price</th>
+
+                    <th>Quantity</th>
+
+                    <th>Purchase Price</th>
+
+                    <th>Tax %</th>
+
+                    <th>Tax Amount</th>
+
+                    <th>Total Price</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody id="billItems">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Totals -->
+    <div class="section">
+
+        <h3>Bill Summary</h3>
+
+
+        <div class="totals">
+
+            <p>
+                <strong>
+                    Total Without Tax:
+                </strong>
+
+                <span id="totalWithoutTax"></span>
+            </p>
+
+
+            <p>
+                <strong>
+                    Total Tax:
+                </strong>
+
+                <span id="totalTax"></span>
+            </p>
+
+
+            <p>
+                <strong>
+                    Total Payable:
+                </strong>
+
+                <span id="totalPayable"></span>
+            </p>
+
+
+            <p>
+                <strong>
+                    Rounded Total:
+                </strong>
+
+                <span id="roundedTotal"></span>
+            </p>
+
+
+            <p>
+                <strong>
+                    Paid Amount:
+                </strong>
+
+                <span id="paidAmount"></span>
+            </p>
+
+
+            <p>
+                <strong>
+                    Balance Amount:
+                </strong>
+
+                <span id="balanceAmount"></span>
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Denominations -->
+    <div class="section">
+
+        <h3>Balance Denomination</h3>
+
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Denomination</th>
+
+                    <th>Count</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody id="denominations">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Actions -->
+    <div class="actions">
+
+        <button
+            type="button"
+            onclick="window.location.href='/billing-page'"
+        >
+            Create New Bill
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    // ---------------------------------------------
+    // Get Billing Response
+    // ---------------------------------------------
+
+    const billingData =
+        sessionStorage.getItem(
+            "billingResponse"
+        );
+
+
+    if (!billingData) {
+
+        alert(
+            "Billing information not found."
+        );
+
+        window.location.href =
+            "/billing-page";
+
+    }
+
+
+    const billing =
+        JSON.parse(billingData);
+
+
+    // ---------------------------------------------
+    // Customer Details
+    // ---------------------------------------------
+
+    document.getElementById(
+        "customerEmail"
+    ).textContent =
+        billing.customer_email;
+
+
+    document.getElementById(
+        "purchaseId"
+    ).textContent =
+        billing.purchase_id;
+
+
+    // ---------------------------------------------
+    // Bill Items
+    // ---------------------------------------------
+
+    const billItems =
+        document.getElementById(
+            "billItems"
+        );
+
+
+    billing.items.forEach(function (item) {
+
+        const row =
+            document.createElement("tr");
+
+
+        row.innerHTML = `
+
+            <td>
+                ${item.product_id}
+            </td>
+
+            <td>
+                ${item.product_name}
+            </td>
+
+            <td>
+                ${item.unit_price}
+            </td>
+
+            <td>
+                ${item.quantity}
+            </td>
+
+            <td>
+                ${item.purchase_price}
+            </td>
+
+            <td>
+                ${item.tax_percentage}
+            </td>
+
+            <td>
+                ${item.tax_amount}
+            </td>
+
+            <td>
+                ${item.total_price}
+            </td>
+
+        `;
+
+
+        billItems.appendChild(row);
+
+    });
+
+
+    // ---------------------------------------------
+    // Totals
+    // ---------------------------------------------
+
+    document.getElementById(
+        "totalWithoutTax"
+    ).textContent =
+        billing.total_without_tax;
+
+
+    document.getElementById(
+        "totalTax"
+    ).textContent =
+        billing.total_tax;
+
+
+    document.getElementById(
+        "totalPayable"
+    ).textContent =
+        billing.total_payable;
+
+
+    document.getElementById(
+        "roundedTotal"
+    ).textContent =
+        billing.rounded_total;
+
+
+    document.getElementById(
+        "paidAmount"
+    ).textContent =
+        billing.paid_amount;
+
+
+    document.getElementById(
+        "balanceAmount"
+    ).textContent =
+        billing.balance_amount;
+
+
+    // ---------------------------------------------
+    // Denominations
+    // ---------------------------------------------
+
+    const denominationTable =
+        document.getElementById(
+            "denominations"
+        );
+
+
+    billing.denominations.forEach(
+        function (denomination) {
+
+            const row =
+                document.createElement("tr");
+
+
+            row.innerHTML = `
+
+                <td>
+                    ${denomination.value}
+                </td>
+
+                <td>
+                    ${denomination.count}
+                </td>
+
+            `;
+
+
+            denominationTable.appendChild(row);
+
+        }
+    );
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Previous Purchases</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            border: 1px solid #999;
+            padding: 25px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .search-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #999;
+        }
+
+        label {
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        input {
+            padding: 8px;
+            width: 300px;
+        }
+
+        button {
+            padding: 8px 15px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th,
+        td {
+            border: 1px solid #999;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            font-weight: bold;
+        }
+
+        .section {
+            margin-top: 30px;
+        }
+
+        .create-button {
+            margin-top: 25px;
+        }
+
+        .error {
+            color: red;
+            margin-top: 15px;
+        }
+
+        .success {
+            color: green;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Previous Purchases</h1>
+
+    <!-- Search Section -->
+    <div class="search-section">
+
+        <label for="customer_email">
+            Customer Email:
+        </label>
+
+        <input
+            type="email"
+            id="customer_email"
+            placeholder="Enter customer email"
+            required
+        >
+
+        <button
+            type="button"
+            id="searchButton"
+        >
+            Search
+        </button>
+
+        <div id="message"></div>
+
+    </div>
+
+
+    <!-- Purchase History -->
+    <div class="section">
+
+        <h2>Purchase History</h2>
+
+        <table id="purchaseTable">
+
+            <thead>
+                <tr>
+                    <th>Purchase ID</th>
+                    <th>Total Without Tax</th>
+                    <th>Total Tax</th>
+                    <th>Total Payable</th>
+                    <th>Paid Amount</th>
+                    <th>Balance</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="purchaseTableBody">
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Purchased Items -->
+    <div
+        class="section"
+        id="itemsSection"
+        style="display: none;"
+    >
+
+        <h2>Purchased Items</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Product ID</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Purchase Price</th>
+                    <th>Tax %</th>
+                    <th>Tax Amount</th>
+                    <th>Total Price</th>
+                </tr>
+            </thead>
+
+            <tbody id="itemsTableBody">
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Create New Bill -->
+    <div class="create-button">
+
+        <button
+            type="button"
+            onclick="window.location.href='/billing-page'"
+        >
+            Create New Bill
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    // --------------------------------------------------
+    // Search Previous Purchases
+    // --------------------------------------------------
+
+    document
+        .getElementById("searchButton")
+        .addEventListener("click", async function () {
+
+            const email =
+                document
+                    .getElementById("customer_email")
+                    .value
+                    .trim();
+
+            const message =
+                document.getElementById("message");
+
+            const tableBody =
+                document.getElementById(
+                    "purchaseTableBody"
+                );
+
+            const itemsSection =
+                document.getElementById(
+                    "itemsSection"
+                );
+
+            if (!email) {
+
+                message.className = "error";
+
+                message.textContent =
+                    "Please enter customer email.";
+
+                return;
+            }
+
+
+            tableBody.innerHTML = "";
+
+            itemsSection.style.display = "none";
+
+            message.textContent = "";
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        `/purchases/customer/${encodeURIComponent(email)}`
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                if (!response.ok) {
+
+                    message.className = "error";
+
+                    message.textContent =
+                        data.detail ||
+                        "Failed to fetch purchases.";
+
+                    return;
+                }
+
+
+                if (!data || data.length === 0) {
+
+                    message.className = "error";
+
+                    message.textContent =
+                        "No previous purchases found.";
+
+                    return;
+                }
+
+
+                message.className = "success";
+
+                message.textContent =
+                    `${data.length} purchase(s) found.`;
+
+
+                // ------------------------------------------
+                // Display Purchase History
+                // ------------------------------------------
+
+                data.forEach(function (purchase) {
+
+                    const row =
+                        document.createElement("tr");
+
+
+                    row.innerHTML = `
+
+                        <td>
+                            ${purchase.id}
+                        </td>
+
+                        <td>
+                            ${purchase.total_without_tax}
+                        </td>
+
+                        <td>
+                            ${purchase.total_tax}
+                        </td>
+
+                        <td>
+                            ${purchase.total_payable}
+                        </td>
+
+                        <td>
+                            ${purchase.paid_amount}
+                        </td>
+
+                        <td>
+                            ${purchase.balance_amount}
+                        </td>
+
+                        <td>
+
+                            <button
+                                type="button"
+                                onclick="viewItems(${purchase.id})"
+                            >
+                                View Items
+                            </button>
+
+                        </td>
+                    `;
+
+
+                    tableBody.appendChild(row);
+
+                });
+
+            }
+
+            catch (error) {
+
+                console.error(error);
+
+                message.className = "error";
+
+                message.textContent =
+                    "Unable to connect to server.";
+
+            }
+
+        });
+
+
+    // --------------------------------------------------
+    // View Purchased Items
+    // --------------------------------------------------
+
+    async function viewItems(purchaseId) {
+
+        const itemsSection =
+            document.getElementById(
+                "itemsSection"
+            );
+
+        const itemsTableBody =
+            document.getElementById(
+                "itemsTableBody"
+            );
+
+
+        itemsTableBody.innerHTML = "";
+
+        itemsSection.style.display = "block";
+
+
+        try {
+
+            const response =
+                await fetch(
+                    `/purchases/${purchaseId}`
+                );
+
+
+            const purchase =
+                await response.json();
+
+
+            if (!response.ok) {
+
+                alert(
+                    purchase.detail ||
+                    "Failed to fetch purchased items."
+                );
+
+                return;
+            }
+
+
+            // ------------------------------------------
+            // Display Purchased Items
+            // ------------------------------------------
+
+            purchase.items.forEach(function (item) {
+
+                const row =
+                    document.createElement("tr");
+
+
+                row.innerHTML = `
+
+                    <td>
+                        ${item.product_id}
+                    </td>
+
+                    <td>
+                        ${item.quantity}
+                    </td>
+
+                    <td>
+                        ${item.unit_price}
+                    </td>
+
+                    <td>
+                        ${item.purchase_price}
+                    </td>
+
+                    <td>
+                        ${item.tax_percentage}
+                    </td>
+
+                    <td>
+                        ${item.tax_amount}
+                    </td>
+
+                    <td>
+                        ${item.total_price}
+                    </td>
+
+                `;
+
+
+                itemsTableBody.appendChild(row);
+
+            });
+
+
+            // Scroll to purchased items
+
+            itemsSection.scrollIntoView({
+                behavior: "smooth"
+            });
+
+        }
+
+        catch (error) {
+
+            console.error(error);
+
+            alert(
+                "Unable to connect to server."
+            );
+
+        }
+
+    }
+
+</script>
+
+</body>
+</html>
